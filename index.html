@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5b2be0">
+  <meta name="description" content="Duelo Matemático: um jogo de perguntas de matemática para dois jogadores, do 6º ao 8º ano.">
+  <title>Duelo Matemático</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="pular-conteudo" href="#principal">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <button type="button" id="btnLogo" class="logo-botao" aria-label="Duelo Matemático: voltar para a tela inicial">
+      <span aria-hidden="true">➗</span> Duelo Matemático
+    </button>
+    <button type="button" id="btnVerRanking" class="botao botao-topo">
+      <span aria-hidden="true">🏆</span> Ranking
+    </button>
+  </header>
+
+  <main id="principal">
+    <noscript>
+      <div class="cartao">
+        <p class="erro">Este jogo precisa de JavaScript para funcionar. Ative o JavaScript no seu navegador e recarregue a página.</p>
+      </div>
+    </noscript>
+
+    <!-- ===================== TELA INICIAL ===================== -->
+    <section id="telaInicial" class="tela" aria-labelledby="tituloInicial">
+      <div class="cartao cartao-heroi">
+        <p class="emoji-grande flutuar" aria-hidden="true">🧮⚡</p>
+        <h1 id="tituloInicial" tabindex="-1">Duelo Matemático</h1>
+        <p class="mensagem-animada">Dois jogadores, uma batalha de números! Quem será o mestre da matemática?</p>
+
+        <p class="explicacao">
+          Acerte <span data-meta>3</span> perguntas para vencer. Cada questão vale pontos para o ranking!
+        </p>
+
+        <form id="formInicio" novalidate>
+          <div class="campo">
+            <label for="nome1">Jogador 1</label>
+            <input id="nome1" name="nome1" type="text" maxlength="20" required aria-required="true"
+                   autocomplete="off" placeholder="Digite o nome do Jogador 1">
+          </div>
+          <div class="campo">
+            <label for="nome2">Jogador 2</label>
+            <input id="nome2" name="nome2" type="text" maxlength="20" required aria-required="true"
+                   autocomplete="off" placeholder="Digite o nome do Jogador 2">
+          </div>
+
+          <p id="erroInicio" class="erro" role="alert"></p>
+
+          <button type="submit" id="btnComecar" class="botao botao-grande">
+            <span aria-hidden="true">🚀</span> Começar duelo
+          </button>
+        </form>
+
+        <p id="avisoBanco" class="aviso" role="alert" hidden></p>
+        <p id="avisoArmazenamento" class="aviso" hidden></p>
+
+        <p class="nota-local">
+          <span aria-hidden="true">📍</span>
+          O histórico de perguntas e o ranking ficam salvos somente neste navegador e neste aparelho.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== TELA DA PARTIDA ===================== -->
+    <section id="telaPartida" class="tela" aria-labelledby="tituloPartida" hidden>
+      <h2 id="tituloPartida" class="sr-only" tabindex="-1">Partida em andamento</h2>
+
+      <div class="cartao">
+        <div class="progresso">
+          <p id="textoProgresso" class="progresso-texto">Pergunta 1 de 5</p>
+          <div class="barra" role="progressbar" aria-label="Progresso da partida"
+               aria-valuemin="0" aria-valuemax="5" aria-valuenow="1" id="barra">
+            <div id="barraPreenchida" class="barra-preenchida"></div>
+          </div>
+        </div>
+
+        <div class="placar">
+          <article class="jogador-card jogador-1" id="cardJ1" aria-label="Placar do Jogador 1">
+            <p class="jogador-rotulo">Jogador 1</p>
+            <p class="jogador-nome" id="nomeJ1"></p>
+            <p class="jogador-dados">Acertos: <strong id="acertosJ1">0</strong></p>
+            <p class="jogador-dados">Pontos: <strong id="pontosJ1">0</strong></p>
+            <p class="jogador-vez" id="vezJ1" hidden>⭐ Na vez</p>
+          </article>
+
+          <article class="jogador-card jogador-2" id="cardJ2" aria-label="Placar do Jogador 2">
+            <p class="jogador-rotulo">Jogador 2</p>
+            <p class="jogador-nome" id="nomeJ2"></p>
+            <p class="jogador-dados">Acertos: <strong id="acertosJ2">0</strong></p>
+            <p class="jogador-dados">Pontos: <strong id="pontosJ2">0</strong></p>
+            <p class="jogador-vez" id="vezJ2" hidden>⭐ Na vez</p>
+          </article>
+        </div>
+
+        <p id="avisoVez" class="aviso-vez" aria-live="polite"></p>
+
+        <div class="cartao-pergunta">
+          <div class="etiquetas">
+            <span id="etiquetaAno" class="etiqueta"></span>
+            <span id="etiquetaPontos" class="etiqueta etiqueta-pontos"></span>
+          </div>
+
+          <p id="enunciado" class="enunciado"></p>
+
+          <form id="formResposta" novalidate autocomplete="off">
+            <div id="areaTexto" class="campo">
+              <label for="campoResposta">Sua resposta</label>
+              <input id="campoResposta" type="text" autocomplete="off" autocapitalize="off"
+                     spellcheck="false" maxlength="40" placeholder="Digite aqui">
+              <p class="dica">Nos decimais, pode usar vírgula ou ponto. Frações podem ser escritas assim: 1/2.</p>
+            </div>
+
+            <div id="areaOpcoes" class="opcoes" role="group" aria-labelledby="enunciado" hidden></div>
+            <p id="dicaOpcoes" class="dica" hidden>Toque na alternativa para responder.</p>
+
+            <p id="erroResposta" class="erro" role="alert"></p>
+
+            <button type="submit" id="btnResponder" class="botao botao-grande">Responder</button>
+          </form>
+
+          <div id="feedbackMensagem" class="feedback" role="status" aria-live="polite">
+            <span id="feedbackIcone" class="feedback-icone" aria-hidden="true"></span>
+            <div>
+              <p id="feedbackTitulo" class="feedback-titulo"></p>
+              <p id="feedbackTexto" class="feedback-texto"></p>
+            </div>
+          </div>
+
+          <button type="button" id="btnProxima" class="botao botao-grande" hidden>Próxima pergunta</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TELA FINAL ===================== -->
+    <section id="telaFinal" class="tela" aria-labelledby="tituloFinal" hidden>
+      <div class="cartao cartao-final">
+        <p id="emojiFinal" class="emoji-grande flutuar" aria-hidden="true">🏆</p>
+        <h2 id="tituloFinal" class="titulo-final" tabindex="-1">Fim do duelo!</h2>
+        <p id="subtituloFinal" class="mensagem-animada"></p>
+
+        <div class="resumo-final">
+          <article class="resumo-card jogador-1" id="resumoJ1">
+            <p class="resumo-tag" id="tagVencedorJ1" hidden>🏆 Venceu</p>
+            <p class="jogador-rotulo">Jogador 1</p>
+            <p class="jogador-nome" id="resNome1"></p>
+            <p class="jogador-dados">Acertos: <strong id="resAcertos1">0</strong></p>
+            <p class="jogador-dados">Pontos nesta partida: <strong id="resPontos1">0</strong></p>
+          </article>
+
+          <article class="resumo-card jogador-2" id="resumoJ2">
+            <p class="resumo-tag" id="tagVencedorJ2" hidden>🏆 Venceu</p>
+            <p class="jogador-rotulo">Jogador 2</p>
+            <p class="jogador-nome" id="resNome2"></p>
+            <p class="jogador-dados">Acertos: <strong id="resAcertos2">0</strong></p>
+            <p class="jogador-dados">Pontos nesta partida: <strong id="resPontos2">0</strong></p>
+          </article>
+        </div>
+
+        <p class="nota-local">Os pontos e acertos desta partida foram somados ao ranking deste navegador.</p>
+
+        <div class="botoes-coluna">
+          <button type="button" id="btnJogarNovamente" class="botao botao-grande">
+            <span aria-hidden="true">🔁</span> Jogar novamente
+          </button>
+          <button type="button" id="btnFinalRanking" class="botao botao-secundario botao-grande">
+            <span aria-hidden="true">🏆</span> Ver ranking
+          </button>
+          <button type="button" id="btnTrocarJogadores" class="botao botao-secundario botao-grande">
+            Trocar jogadores
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TELA DO RANKING ===================== -->
+    <section id="telaRanking" class="tela" aria-labelledby="tituloRanking" hidden>
+      <div class="cartao">
+        <h2 id="tituloRanking" class="titulo-ranking" tabindex="-1"><span aria-hidden="true">🏆</span> Ranking geral</h2>
+
+        <p class="nota-local">
+          <span aria-hidden="true">📍</span>
+          Este ranking fica salvo somente neste navegador e neste aparelho. Em outro celular, computador ou navegador, ele será diferente.
+        </p>
+        <p class="nota">
+          Ordem: primeiro quem tem mais pontos; se empatar, quem tem mais acertos. Quem tiver os mesmos pontos e os mesmos acertos fica na mesma posição, e os nomes aparecem em ordem alfabética.
+        </p>
+
+        <p id="rankingVazio" class="vazio" hidden>
+          Ainda não há partidas no ranking. Jogue um duelo para aparecer aqui!
+        </p>
+
+        <div class="tabela-rolavel" id="blocoTabela">
+          <table class="tabela-ranking">
+            <caption class="sr-only">Ranking geral dos jogadores</caption>
+            <thead>
+              <tr>
+                <th scope="col">Posição</th>
+                <th scope="col">Nome</th>
+                <th scope="col">Pontos</th>
+                <th scope="col">Acertos</th>
+              </tr>
+            </thead>
+            <tbody id="corpoRanking"></tbody>
+          </table>
+        </div>
+
+        <div class="botoes-coluna">
+          <button type="button" id="btnVoltarRanking" class="botao botao-grande">Voltar</button>
+          <button type="button" id="btnLimparRanking" class="botao botao-perigo botao-grande">Limpar ranking</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Janela de confirmação (usada para sair da partida e limpar o ranking) -->
+  <dialog id="dialogoConfirmar" aria-labelledby="dialogoTitulo" aria-describedby="dialogoTexto">
+    <div class="dialogo-conteudo">
+      <h2 id="dialogoTitulo"></h2>
+      <p id="dialogoTexto"></p>
+      <div class="dialogo-botoes">
+        <button type="button" id="dialogoCancelar" class="botao botao-secundario">Cancelar</button>
+        <button type="button" id="dialogoOk" class="botao botao-perigo">Confirmar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Camada de confete (decorativa) -->
+  <div id="confete" class="confete" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
