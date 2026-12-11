@@ -12,8 +12,8 @@
   <a class="pular-conteudo" href="#principal">Pular para o conteúdo</a>
 
   <header class="topo">
-    <button type="button" id="btnLogo" class="logo-botao" aria-label="Duelo Matemático: voltar para a tela inicial">
-      <span aria-hidden="true">➗</span> Duelo Matemático
+    <button type="button" id="btnLogo" class="logo-botao" aria-label="Logotipo Francisco Alves Brizola; voltar para a tela inicial">
+      <img class="logo-imagem" src="logo.png" alt="Logotipo da Escola de Ensino Integral Francisco Alves Brizola">
     </button>
     <button type="button" id="btnVerRanking" class="botao botao-topo">
       <span aria-hidden="true">🏆</span> Ranking
@@ -35,7 +35,7 @@
         <p class="mensagem-animada">Dois jogadores, uma batalha de números! Quem será o mestre da matemática?</p>
 
         <p class="explicacao">
-          Acerte <span data-meta>3</span> perguntas para vencer. Cada questão vale pontos para o ranking!
+          Acerte <span data-meta>3</span> perguntas para vencer. Você tem 90 segundos por questão. Usar uma dica reduz em 20% os pontos daquela questão.
         </p>
 
         <form id="formInicio" novalidate>
@@ -107,6 +107,14 @@
           </div>
 
           <p id="enunciado" class="enunciado"></p>
+          <div class="temporizador" id="temporizador" role="timer" aria-live="off" aria-label="Tempo restante: 90 segundos">
+            <div class="temporizador-cabecalho"><span aria-hidden="true">⏱️</span> Tempo para responder: <strong><span id="tempoRestante">90</span>s</strong></div>
+            <div class="temporizador-trilho" role="progressbar" aria-label="Tempo restante" aria-valuemin="0" aria-valuemax="90" aria-valuenow="90">
+              <div id="temporizadorPreenchido" class="temporizador-preenchido"></div>
+            </div>
+          </div>
+          <button type="button" id="btnDica" class="botao botao-secundario botao-dica">💡 Ver dica <span>(−20% dos pontos)</span></button>
+          <p id="dicaQuestao" class="dica-questao" role="status" aria-live="polite" hidden></p>
 
           <form id="formResposta" novalidate autocomplete="off">
             <div id="areaTexto" class="campo">

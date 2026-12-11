@@ -97,17 +97,23 @@ body {
 }
 
 .logo-botao {
-  background: transparent;
-  border: none;
-  color: var(--branco);
-  font: inherit;
-  font-size: 1.3rem;
-  font-weight: 900;
+  display: flex;
+  align-items: center;
+  background: var(--branco);
+  border: 2px solid rgba(255, 255, 255, 0.8);
   cursor: pointer;
-  padding: 0.5rem 0.4rem;
+  padding: 0.25rem 0.5rem;
   min-height: 48px;
   border-radius: 14px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.logo-imagem {
+  display: block;
+  width: clamp(150px, 42vw, 220px);
+  height: auto;
+  max-height: 64px;
+  object-fit: contain;
 }
 
 main {
@@ -453,6 +459,77 @@ input[type="text"]:disabled {
   overflow-wrap: anywhere;
 }
 
+.temporizador {
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 0.9rem;
+  background: #eef2ff;
+  border: 2px solid #c7d2fe;
+  border-radius: 14px;
+}
+
+.temporizador-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  color: var(--roxo-escuro);
+}
+
+.temporizador-cabecalho strong {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.temporizador-trilho {
+  height: 10px;
+  margin-top: 0.45rem;
+  overflow: hidden;
+  background: #dbe3ff;
+  border-radius: 999px;
+}
+
+.temporizador-preenchido {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #f59e0b);
+  border-radius: inherit;
+  transition: width 0.2s linear;
+}
+
+.temporizador.urgente {
+  background: var(--vermelho-claro);
+  border-color: var(--vermelho);
+}
+
+.temporizador.urgente .temporizador-cabecalho {
+  color: var(--vermelho-texto);
+}
+
+.temporizador.urgente .temporizador-preenchido {
+  background: var(--vermelho);
+}
+
+.botao-dica {
+  margin: 0 0 0.8rem;
+  min-height: 48px;
+  padding: 0.5rem 0.9rem;
+  font-size: 1rem;
+}
+
+.botao-dica span {
+  font-size: 0.88em;
+}
+
+.dica-questao {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  background: #fff7d6;
+  border-left: 5px solid var(--amarelo-escuro);
+  border-radius: 12px;
+  font-weight: 700;
+}
+
 .opcoes {
   display: grid;
   grid-template-columns: 1fr;
@@ -787,8 +864,9 @@ dialog::backdrop {
     font-size: 1rem;
   }
 
-  .logo-botao {
-    font-size: 1.1rem;
+  .logo-imagem {
+    width: min(42vw, 180px);
+    max-height: 54px;
   }
 
   .jogador-nome {

@@ -12,6 +12,7 @@
    Use sempre um número PAR em TOTAL_PERGUNTAS.
    ===================================================== */
 const TOTAL_PERGUNTAS = 6;        // perguntas por partida (número par)
+const TEMPO_POR_PERGUNTA = 90;    // segundos para responder cada questão
 const META_ACERTOS = 3;           // máximo de acertos por jogador (mostrado no placar)
 const PERGUNTAS_ESPERADAS = 100;  // tamanho esperado do banco
 const CHAVE_HISTORICO = "duelo-matematico-historico";
@@ -133,6 +134,110 @@ const BANCO_DE_PERGUNTAS = [
   { id: 100, ano: 8, enunciado: "Um número aumentado em 7 resulta em 19. Qual é o número?", resposta: "12", pontos: 76 }
 ];
 
+/* Uma dica pedagógica para cada questão do banco. */
+const DICAS_POR_ID = {
+  1: 'Some as dezenas e as unidades separadamente: 36 + 20 + 7.',
+  2: 'Subtraia primeiro 40 de 100 e depois ajuste os 8 que faltam.',
+  3: 'Multiplicar por 8 é dobrar três vezes: 7 → 14 → 28 → ...',
+  4: 'Pergunte qual número multiplicado por 9 resulta em 72.',
+  5: 'Dobrar é multiplicar por 2.',
+  6: 'Metade é dividir por 2.',
+  7: 'O expoente 2 indica multiplicar 3 por ele mesmo.',
+  8: 'Multiplique cinco fatores iguais a 2.',
+  9: 'Junte primeiro as dezenas e depois as unidades.',
+  10: 'Calcule um quinto de 20 e multiplique esse resultado por 3.',
+  11: 'Uma fração equivalente é obtida multiplicando numerador e denominador pelo mesmo número.',
+  12: 'Alinhe as casas decimais e some décimos com décimos.',
+  13: 'Subtraia décimos de décimos e unidades de unidades.',
+  14: 'Multiplicar por 4 equivale a dobrar duas vezes.',
+  15: 'Pense em quantos grupos de 3 cabem em 9,6.',
+  16: 'O perímetro é a soma dos quatro lados; cada par de lados opostos é igual.',
+  17: 'A área do quadrado é lado × lado.',
+  18: 'Converta as horas em minutos e some os 30 minutos adicionais.',
+  19: 'Cada metro tem 100 centímetros.',
+  20: 'Liste os múltiplos de 4 e de 6 até encontrar o primeiro em comum.',
+  21: 'Procure o maior número que divide 18 e 24 sem deixar resto.',
+  22: 'Um número terminado em 0 ou 5 é divisível por 5.',
+  23: 'Observe de quanto em quanto os números aumentam.',
+  24: 'Multiplique a quantidade de lápis por pacote pelo número de pacotes.',
+  25: 'Subtraia as figurinhas que Ana deu do total inicial.',
+  26: 'Valor absoluto é a distância até zero e nunca é negativo.',
+  27: 'Partindo de −3, avance 8 unidades para a direita na reta numérica.',
+  28: 'Partindo de 12, avance 17 unidades para a esquerda.',
+  29: 'Lembre-se da medida padrão de um ângulo que forma um canto quadrado.',
+  30: 'Um hexágono é um polígono com seis lados.',
+  31: 'Conte os cantos do cubo: são os pontos onde três arestas se encontram.',
+  32: 'O símbolo romano X representa duas vezes V.',
+  33: 'O sucessor é o número inteiro que vem imediatamente depois.',
+  34: 'No número 3.742, o 7 está na casa das centenas.',
+  35: 'Partindo de −8, avance 13 unidades para a direita.',
+  36: 'Subtrair 7 de −6 leva você ainda mais para a esquerda na reta numérica.',
+  37: 'Na multiplicação, sinais diferentes produzem resultado negativo.',
+  38: 'Divida 35 por 5 e mantenha o sinal negativo.',
+  39: 'Isole x desfazendo a soma de 9.',
+  40: 'Divida os dois lados da igualdade por 3.',
+  41: 'Subtraia 4 dos dois lados e depois divida por 2.',
+  42: 'Calcule um quarto de 80.',
+  43: 'Dez por cento corresponde a um décimo do valor.',
+  44: 'Calcule 10% de 60 e some o aumento ao preço inicial.',
+  45: 'Divida os dois termos da razão pelo maior divisor comum.',
+  46: 'Descubra o preço de um caderno e multiplique por cinco.',
+  47: 'Some primeiro as dezenas e depois as unidades.',
+  48: 'Subtraia as unidades e as dezenas em separado, fazendo empréstimo se necessário.',
+  49: 'Separe 34 em 30 + 4 e multiplique cada parte por 8.',
+  50: 'Dividir por 2 é encontrar a metade.',
+  51: 'Multiplicar por 0,5 é tomar a metade de 1,2.',
+  52: 'Multiplicar o divisor 0,9 por 10 ajuda: faça o mesmo com o dividendo.',
+  53: 'A soma dos ângulos internos de qualquer triângulo é 180°.',
+  54: 'No triângulo equilátero, os três ângulos são iguais e somam 180°.',
+  55: 'A área de um retângulo é comprimento × largura.',
+  56: 'A área do triângulo é base × altura ÷ 2.',
+  57: 'Um quadrado tem quatro lados iguais.',
+  58: 'Some os três valores e divida por 3.',
+  59: 'Ordene os cinco números; a mediana fica exatamente no meio.',
+  60: 'A moda é o valor que mais se repete.',
+  61: 'Um dado tem seis resultados igualmente prováveis e apenas um deles é o 6.',
+  62: 'A probabilidade é bolas vermelhas divididas pelo total de bolas.',
+  63: 'Multiplique quatro fatores iguais a 2.',
+  64: 'Qual número multiplicado por ele mesmo dá 81?',
+  65: 'A distância entre números na reta é o valor absoluto da diferença.',
+  66: 'Substitua a por 4 na expressão e multiplique por 5.',
+  67: 'Ângulos suplementares somam 180°.',
+  68: 'Some 7 aos dois lados e depois divida por 4.',
+  69: 'Divida os dois lados por 5 e some 2 ao resultado.',
+  70: 'Subtraia 2x dos dois lados; depois isole x.',
+  71: 'Substitua x por 4 e siga a ordem das operações.',
+  72: 'Use a propriedade distributiva: multiplique 3 por cada termo dentro dos parênteses.',
+  73: 'Some os termos que têm x; o −3 permanece separado.',
+  74: 'Coloque 6 em evidência, dividindo cada termo por 6.',
+  75: 'Potência com expoente ímpar mantém o sinal negativo da base.',
+  76: 'Ao multiplicar potências de mesma base, some os expoentes.',
+  77: 'O expoente 3 significa multiplicar 10 por si mesmo três vezes.',
+  78: 'Procure o número que multiplicado por si mesmo resulta em 144.',
+  79: 'Procure o número que multiplicado por si mesmo três vezes resulta em 27.',
+  80: 'Calcule 10% de 200 e depois metade desse valor.',
+  81: 'Calcule 20% de 120 e acrescente ao valor original.',
+  82: 'Encontre 12% de 250 e subtraia do preço inicial.',
+  83: 'Velocidade média é distância dividida pelo tempo.',
+  84: 'O dobro de torneiras trabalhando no mesmo ritmo reduz o tempo à metade.',
+  85: 'Subtraia 35° e 65° da soma de 180° do triângulo.',
+  86: 'Divida a forma em dois triângulos; cada um soma 180°.',
+  87: 'O diâmetro atravessa o centro e equivale a dois raios.',
+  88: 'Comprimento da circunferência = π × diâmetro.',
+  89: 'Área do círculo = π × raio²; primeiro eleve 2 ao quadrado.',
+  90: 'O volume do cubo é aresta × aresta × aresta.',
+  91: 'Multiplique as três dimensões: comprimento, largura e altura.',
+  92: 'A distância entre 2 e 9 é a diferença entre o maior e o menor.',
+  93: 'No plano cartesiano, primeiro indique o deslocamento horizontal e depois o vertical.',
+  94: 'Some os quatro valores e divida por 4.',
+  95: 'Uma moeda equilibrada tem dois resultados igualmente prováveis.',
+  96: 'Simplifique a fração formada por 4 bolas verdes sobre o total de bolas.',
+  97: 'Some as duas equações para eliminar y e encontrar x.',
+  98: 'Cada termo é obtido multiplicando o anterior por 3.',
+  99: 'Na escala 1:100.000, 1 cm no mapa representa 100.000 cm reais; converta para quilômetros.',
+  100: 'Desfaça o acréscimo de 7 subtraindo 7 do resultado.'
+};
+
 /* =====================================================
    3. ATALHOS E ESTADO DO JOGO
    ===================================================== */
@@ -150,10 +255,13 @@ const estado = {
   partidaEncerrada: false, // a partida acaba depois desta pergunta?
   emAndamento: false,   // há uma partida em curso?
   momentoFeedback: 0,   // evita clique duplo em "Próxima"
+  dicaUsada: false,      // a dica desconta 20% uma única vez por questão
   telaOrigemRanking: "telaInicial"
 };
 
 let telaAtual = "telaInicial";
+let intervaloTemporizador = null;
+let prazoResposta = 0;
 
 /* =====================================================
    4. SALVAMENTO NO NAVEGADOR (localStorage)
@@ -533,7 +641,7 @@ function atualizarPlacar() {
     const numero = i + 1;
     $("nomeJ" + numero).textContent = jogador.nome;
     $("acertosJ" + numero).textContent = jogador.acertos + " de " + META_ACERTOS;
-    $("pontosJ" + numero).textContent = String(jogador.pontos);
+    $("pontosJ" + numero).textContent = formatarPontos(jogador.pontos);
 
     const ativo = i === estado.jogadorAtual;
     $("cardJ" + numero).classList.toggle("ativo", ativo);
@@ -548,6 +656,50 @@ function limparFeedback() {
   $("feedbackTexto").textContent = "";
 }
 
+function formatarPontos(valor) {
+  return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(valor);
+}
+
+function pararTemporizador() {
+  if (intervaloTemporizador !== null) {
+    window.clearInterval(intervaloTemporizador);
+    intervaloTemporizador = null;
+  }
+}
+
+function atualizarTemporizador() {
+  const restanteMs = Math.max(0, prazoResposta - Date.now());
+  const segundos = Math.ceil(restanteMs / 1000);
+  $("tempoRestante").textContent = String(segundos);
+  $("temporizador").setAttribute("aria-label", "Tempo restante: " + segundos + " segundos");
+  $("temporizador").classList.toggle("urgente", segundos <= 15);
+  $("temporizadorPreenchido").style.width = (restanteMs / (TEMPO_POR_PERGUNTA * 1000) * 100) + "%";
+  $("temporizadorTrilho");
+  $("temporizadorPreenchido").parentElement.setAttribute("aria-valuenow", String(segundos));
+  if (restanteMs <= 0 && !estado.respondida) {
+    pararTemporizador();
+    responder("", true);
+  }
+}
+
+function iniciarTemporizador() {
+  pararTemporizador();
+  prazoResposta = Date.now() + TEMPO_POR_PERGUNTA * 1000;
+  atualizarTemporizador();
+  intervaloTemporizador = window.setInterval(atualizarTemporizador, 200);
+}
+
+function mostrarDica() {
+  if (estado.respondida || estado.dicaUsada) return;
+  const pergunta = estado.perguntas[estado.indice];
+  estado.dicaUsada = true;
+  $("dicaQuestao").textContent = DICAS_POR_ID[pergunta.id] || "Revise os dados do enunciado e pense na operação matemática que os relaciona.";
+  $("dicaQuestao").hidden = false;
+  $("btnDica").disabled = true;
+  $("btnDica").textContent = "💡 Dica usada — pontuação reduzida em 20%";
+  $("etiquetaPontos").textContent = "Vale " + formatarPontos(pergunta.pontos * 0.8) + " pontos com dica";
+}
+
 function renderizarPergunta() {
   const pergunta = estado.perguntas[estado.indice];
   const total = estado.perguntas.length;
@@ -555,6 +707,7 @@ function renderizarPergunta() {
   estado.jogadorAtual = estado.indice % 2; // alterna: J1, J2, J1, J2...
   estado.respondida = false;
   estado.partidaEncerrada = false;
+  estado.dicaUsada = false;
 
   const jogador = estado.jogadores[estado.jogadorAtual];
 
@@ -572,7 +725,11 @@ function renderizarPergunta() {
   $("enunciado").textContent = pergunta.enunciado;
   $("etiquetaAno").textContent = pergunta.ano + "º ano";
   $("etiquetaPontos").textContent =
-    "Vale " + pergunta.pontos + (pergunta.pontos === 1 ? " ponto" : " pontos");
+    "Vale " + formatarPontos(pergunta.pontos) + (pergunta.pontos === 1 ? " ponto" : " pontos");
+  $("btnDica").disabled = false;
+  $("btnDica").textContent = "💡 Ver dica (−20% dos pontos)";
+  $("dicaQuestao").textContent = "";
+  $("dicaQuestao").hidden = true;
 
   limparFeedback();
   $("erroResposta").textContent = "";
@@ -613,6 +770,7 @@ function renderizarPergunta() {
     atualizarPlacar();
     campo.focus({ preventScroll: true });
   }
+  iniciarTemporizador();
 }
 
 function marcarOpcoes(pergunta, escolhida) {
@@ -627,16 +785,19 @@ function marcarOpcoes(pergunta, escolhida) {
   });
 }
 
-function mostrarFeedback(acertou, pergunta, jogador) {
+function mostrarFeedback(acertou, pergunta, jogador, pontosGanhos, tempoEsgotado) {
   const caixa = $("feedbackMensagem");
   caixa.className = "feedback " + (acertou ? "feedback-certo" : "feedback-errado");
-  $("feedbackIcone").textContent = acertou ? "🎉" : "💡";
-  $("feedbackTitulo").textContent = acertou ? "Resposta correta!" : "Resposta incorreta!";
+  $("feedbackIcone").textContent = acertou ? "🎉" : (tempoEsgotado ? "⏰" : "💡");
+  $("feedbackTitulo").textContent = acertou ? "Resposta correta!" : (tempoEsgotado ? "Tempo esgotado!" : "Resposta incorreta!");
 
   let texto;
   if (acertou) {
-    texto = "Mandou bem, " + jogador.nome + "! Você ganhou " + pergunta.pontos +
-      (pergunta.pontos === 1 ? " ponto." : " pontos.");
+    texto = "Mandou bem, " + jogador.nome + "! Você ganhou " + formatarPontos(pontosGanhos) +
+      (pontosGanhos === 1 ? " ponto." : " pontos.");
+    if (estado.dicaUsada) texto += " (pontuação com desconto de 20% pela dica).";
+  } else if (tempoEsgotado) {
+    texto = "O tempo de 90 segundos acabou, " + jogador.nome + ". A resposta correta é " + pergunta.resposta + ".";
   } else {
     texto = "Tudo bem, " + jogador.nome + ": errar faz parte de aprender. A resposta correta é " +
       pergunta.resposta + ".";
@@ -644,13 +805,13 @@ function mostrarFeedback(acertou, pergunta, jogador) {
   $("feedbackTexto").textContent = texto;
 }
 
-function responder(entrada) {
+function responder(entrada, tempoEsgotado = false) {
   if (estado.respondida || !estado.emAndamento) {
     return; // impede responder a mesma pergunta mais de uma vez
   }
 
   const texto = String(entrada).trim();
-  if (texto === "") {
+  if (texto === "" && !tempoEsgotado) {
     $("erroResposta").textContent = "Digite uma resposta antes de enviar.";
     $("campoResposta").focus();
     return;
@@ -661,6 +822,7 @@ function responder(entrada) {
   const jogador = estado.jogadores[estado.jogadorAtual];
 
   estado.respondida = true;
+  pararTemporizador();
 
   // Trava as entradas
   $("campoResposta").disabled = true;
@@ -669,18 +831,21 @@ function responder(entrada) {
     marcarOpcoes(pergunta, texto);
   }
 
-  const acertou = estaCorreta(pergunta, texto);
+  const acertou = !tempoEsgotado && estaCorreta(pergunta, texto);
+  let pontosGanhos = 0;
   if (acertou) {
+    pontosGanhos = Math.round(pergunta.pontos * (estado.dicaUsada ? 0.8 : 1) * 100) / 100;
     jogador.acertos += 1;
-    jogador.pontos += pergunta.pontos; // erros não tiram pontos
+    jogador.pontos = Math.round((jogador.pontos + pontosGanhos) * 100) / 100; // erros não tiram pontos
   }
+  $("btnDica").disabled = true;
 
   // A partida só termina depois da última pergunta,
   // para que os dois jogadores respondam o mesmo número de vezes.
   const ultimaPergunta = estado.indice + 1 >= estado.perguntas.length;
   estado.partidaEncerrada = ultimaPergunta;
 
-  mostrarFeedback(acertou, pergunta, jogador);
+  mostrarFeedback(acertou, pergunta, jogador, pontosGanhos, tempoEsgotado);
   atualizarPlacar();
 
   const botaoProxima = $("btnProxima");
@@ -743,7 +908,7 @@ function finalizarPartida() {
     const numero = i + 1;
     $("resNome" + numero).textContent = jogador.nome;
     $("resAcertos" + numero).textContent = String(jogador.acertos);
-    $("resPontos" + numero).textContent = String(jogador.pontos);
+    $("resPontos" + numero).textContent = formatarPontos(jogador.pontos);
     const venceu = i === indiceVencedor;
     $("resumoJ" + numero).classList.toggle("vencedor", venceu);
     $("tagVencedorJ" + numero).hidden = !venceu;
@@ -867,7 +1032,7 @@ function renderizarRanking() {
 
     linha.appendChild(celulaPosicao);
     linha.appendChild(criarCelula(registro.nome));
-    linha.appendChild(criarCelula(String(registro.pontos)));
+    linha.appendChild(criarCelula(formatarPontos(registro.pontos)));
     linha.appendChild(criarCelula(String(registro.acertos)));
     corpo.appendChild(linha);
   });
@@ -966,6 +1131,7 @@ function iniciar() {
     responder($("campoResposta").value);
   });
   $("btnProxima").addEventListener("click", aoClicarProxima);
+  $("btnDica").addEventListener("click", mostrarDica);
 
   $("btnLogo").addEventListener("click", irParaInicio);
   $("btnVerRanking").addEventListener("click", abrirRanking);
